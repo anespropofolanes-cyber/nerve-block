@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>神經阻斷術 自學指南</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f2f5f8;
+    --card: #ffffff;
+    --header: #445668;
+    --primary: #5b6e82;
+    --accent: #4a90a4;
+    --accent2: #e07b4a;
+    --danger: #c0392b;
+    --success: #2e7d5e;
+    --warn: #b8860b;
+    --text: #2c3e50;
+    --muted: #7f8c9a;
+    --border: #d0dae3;
+    --shadow: 0 2px 12px rgba(68,86,104,0.10);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+
+  /* SVG icons */
+  .icon {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .icon svg { display: block; }
+
+  /* HEADER */
+  header {
+    background: var(--header);
+    color: white;
+    padding: 24px 24px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+  }
+  .header-inner { display: flex; align-items: center; gap: 14px; }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.02em;
+    margin-bottom: 3px;
+  }
+  header p { font-size: 0.8rem; color: #a8bcc8; font-family: 'DM Mono', monospace; }
+
+  /* NAV */
+  nav {
+    background: var(--card);
+    border-bottom: 1.5px solid var(--border);
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 0 12px;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 13px 16px;
+    font-size: 0.83rem;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 500;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+  nav button:hover { color: var(--header); }
+  nav button .nav-icon { opacity: 0.55; transition: opacity 0.2s; }
+  nav button.active .nav-icon,
+  nav button:hover .nav-icon { opacity: 1; }
+
+  /* MAIN */
+  main { max-width: 800px; margin: 0 auto; padding: 24px 16px 60px; }
+  section { display: none; }
+  section.active { display: block; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--header);
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .icon svg { color: var(--accent); }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 20px 22px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 0.97rem;
+    font-weight: 700;
+    color: var(--header);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+  .badge-blue  { background: #e3eef5; color: var(--accent); }
+  .badge-red   { background: #fce8e6; color: var(--danger); }
+  .badge-gold  { background: #fdf4dc; color: var(--warn); }
+  .badge-green { background: #e3f2ec; color: var(--success); }
+
+  /* SURGERY BLOCK */
+  .surgery-block {
+    border-left: 4px solid var(--accent);
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    background: #f7fbfd;
+    border-radius: 0 8px 8px 0;
+  }
+  .surgery-block-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .surgery-block h3 { font-size: 0.93rem; font-weight: 700; color: var(--header); }
+  .surgery-block .recommend { color: var(--accent); font-weight: 600; font-size: 0.87rem; }
+  .surgery-block .risk { color: var(--danger); font-size: 0.84rem; margin-top: 6px; display: flex; align-items: flex-start; gap: 6px; }
+  .surgery-block .tip { color: var(--accent2); font-size: 0.83rem; margin-top: 6px; font-weight: 500; display: flex; align-items: flex-start; gap: 6px; }
+  .surgery-block ul { padding-left: 18px; font-size: 0.87rem; color: var(--text); margin-top: 6px; }
+  .surgery-block li { margin-bottom: 4px; }
+
+  /* TAGS */
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag {
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 0.76rem;
+    font-family: 'DM Mono', monospace;
+    background: #eaf0f5;
+    color: var(--primary);
+    border: 1px solid #c8d8e4;
+  }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th {
+    background: var(--header);
+    color: white;
+    padding: 9px 12px;
+    text-align: left;
+    font-weight: 500;
+    font-size: 0.8rem;
+  }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) td { background: #f6f9fb; }
+  .dose-num { font-family: 'DM Mono', monospace; font-weight: 500; color: var(--accent); }
+
+  /* LAST STAGES */
+  .stage-row { display: flex; gap: 10px; margin-bottom: 8px; align-items: flex-start; }
+  .stage-label {
+    min-width: 58px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    line-height: 1.5;
+  }
+  .stage-early { background: #fdf4dc; color: var(--warn); }
+  .stage-prog  { background: #fce8e6; color: #c0392b; }
+  .stage-crit  { background: #c0392b; color: white; }
+  .stage-content { font-size: 0.86rem; line-height: 1.6; }
+
+  /* STEP LIST */
+  .step-item { display: flex; gap: 13px; margin-bottom: 12px; align-items: flex-start; }
+  .step-num {
+    min-width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-text { font-size: 0.87rem; line-height: 1.65; }
+  .step-text strong { color: var(--danger); }
+  .step-text .highlight { color: var(--accent); font-weight: 600; }
+
+  /* ACCORDION */
+  .accordion {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .acc-header {
+    background: var(--card);
+    padding: 13px 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--header);
+    transition: background 0.2s;
+    user-select: none;
+    gap: 10px;
+  }
+  .acc-header:hover { background: #f0f5f9; }
+  .acc-header-left { display: flex; align-items: center; gap: 8px; }
+  .acc-arrow {
+    transition: transform 0.25s;
+    flex-shrink: 0;
+  }
+  .accordion.open .acc-arrow { transform: rotate(180deg); }
+  .acc-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+    background: #f7fbfd;
+    padding: 0 16px;
+    font-size: 0.87rem;
+    line-height: 1.7;
+  }
+  .accordion.open .acc-body { max-height: 600px; padding: 14px 16px; }
+
+  /* QUIZ */
+  .quiz-card { background: var(--card); border-radius: var(--radius); border: 1.5px solid var(--border); padding: 22px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .quiz-q { font-size: 0.93rem; font-weight: 600; margin-bottom: 16px; line-height: 1.65; color: var(--header); }
+  .quiz-opts { display: flex; flex-direction: column; gap: 9px; }
+  .quiz-opt {
+    padding: 10px 15px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    font-size: 0.87rem;
+    transition: all 0.18s;
+    text-align: left;
+    font-family: 'Noto Sans TC', sans-serif;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: #eef6fa; }
+  .quiz-opt.correct { background: #e3f2ec; border-color: var(--success); color: var(--success); font-weight: 600; }
+  .quiz-opt.wrong   { background: #fce8e6; border-color: var(--danger); color: var(--danger); }
+  .quiz-explain {
+    margin-top: 13px; padding: 12px 15px;
+    background: #f0f5f9; border-radius: 8px;
+    font-size: 0.84rem; line-height: 1.65;
+    color: var(--primary); display: none;
+    border-left: 3px solid var(--accent);
+  }
+  .quiz-explain.show { display: block; }
+  .quiz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .btn {
+    padding: 9px 22px; border-radius: 8px; border: none;
+    cursor: pointer; font-family: 'Noto Sans TC', sans-serif;
+    font-size: 0.85rem; font-weight: 600; transition: all 0.18s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #3d7a8e; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .quiz-progress { font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--muted); }
+  .score-box { text-align: center; padding: 32px; display: none; }
+  .score-box.show { display: block; }
+  .score-num { font-family: 'DM Mono', monospace; font-size: 2.4rem; color: var(--accent); font-weight: 700; }
+  .score-msg { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+
+  /* KEYWORD */
+  .kw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 500px) { .kw-grid { grid-template-columns: 1fr; } }
+  .kw-card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 14px 15px; box-shadow: var(--shadow);
+    position: relative;
+  }
+  .kw-term { font-family: 'DM Mono', monospace; font-size: 0.82rem; font-weight: 500; color: var(--accent); margin-bottom: 3px; line-height: 1.4; padding-right: 36px; }
+  .kw-zh { font-size: 0.84rem; font-weight: 600; color: var(--header); margin-bottom: 4px; }
+  .kw-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+  .copy-btn {
+    position: absolute; top: 12px; right: 12px;
+    padding: 3px 8px; font-size: 0.72rem;
+    background: #eaf0f5; border: 1px solid #c8d8e4;
+    border-radius: 4px; cursor: pointer;
+    color: var(--primary); font-family: 'DM Mono', monospace;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+  /* CASE */
+  .case-card { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .case-header {
+    background: linear-gradient(135deg, var(--header), #3a5168);
+    color: white; padding: 14px 18px;
+    font-weight: 700; font-size: 0.93rem;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .case-body { padding: 16px 18px; font-size: 0.86rem; line-height: 1.7; }
+  .case-label { font-weight: 600; color: var(--primary); font-size: 0.78rem; margin-top: 10px; margin-bottom: 3px; font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.04em; }
+  .case-label:first-child { margin-top: 0; }
+  .key-point { color: var(--accent2); font-weight: 600; }
+
+  /* INFO BOXES */
+  .info-box {
+    background: #e8f4f8; border: 1.5px solid #b8d8e8;
+    border-radius: 8px; padding: 12px 15px;
+    font-size: 0.85rem; margin-bottom: 14px;
+    color: var(--primary); line-height: 1.65;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .info-box .box-icon { flex-shrink: 0; margin-top: 1px; }
+  .warn-box {
+    background: #fef9ec; border: 1.5px solid #f0d060;
+    border-radius: 8px; padding: 12px 15px;
+    font-size: 0.85rem; margin-bottom: 14px;
+    color: #7a5c00; line-height: 1.65;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .warn-box .box-icon { flex-shrink: 0; margin-top: 1px; }
+  .danger-box {
+    background: #fce8e6; border: 1.5px solid #e8b4b0;
+    border-radius: 8px; padding: 12px 15px;
+    font-size: 0.85rem; margin-bottom: 14px;
+    color: #7a2020; line-height: 1.65;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .danger-box .box-icon { flex-shrink: 0; margin-top: 1px; }
+
+  /* GRADE */
+  .grade-row { display: flex; gap: 10px; margin-bottom: 8px; align-items: flex-start; }
+  .grade-badge {
+    min-width: 78px; padding: 4px 8px;
+    border-radius: 6px; font-size: 0.72rem;
+    font-family: 'DM Mono', monospace; font-weight: 600;
+    text-align: center; line-height: 1.5; flex-shrink: 0;
+  }
+
+  .subsection { font-weight: 600; font-size: 0.88rem; color: var(--header); margin: 14px 0 8px; display: flex; align-items: center; gap: 7px; }
+
+  .divider { border: none; border-top: 1.5px solid var(--border); margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<!-- SVG SYMBOL DEFS (hidden) -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ic-stethoscope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/>
+    <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/>
+    <circle cx="20" cy="10" r="2"/>
+  </symbol>
+  <symbol id="ic-hospital" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 6v4M10 8h4"/>
+    <path d="M3 21V8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v13"/>
+    <path d="M9 21V12h6v9"/>
+    <path d="M3 21h18"/>
+  </symbol>
+  <symbol id="ic-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+  </symbol>
+  <symbol id="ic-alert-triangle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+    <line x1="12" y1="9" x2="12" y2="13"/>
+    <line x1="12" y1="17" x2="12.01" y2="17"/>
+  </symbol>
+  <symbol id="ic-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+    <line x1="9" y1="12" x2="15" y2="12"/>
+    <line x1="9" y1="16" x2="13" y2="16"/>
+  </symbol>
+  <symbol id="ic-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.66z"/>
+    <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.66z"/>
+  </symbol>
+  <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="8"/>
+    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+  </symbol>
+  <symbol id="ic-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+    <polyline points="22 4 12 14.01 9 11.01"/>
+  </symbol>
+  <symbol id="ic-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="15" y1="9" x2="9" y2="15"/>
+    <line x1="9" y1="9" x2="15" y2="15"/>
+  </symbol>
+  <symbol id="ic-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="12" y1="8" x2="12" y2="12"/>
+    <line x1="12" y1="16" x2="12.01" y2="16"/>
+  </symbol>
+  <symbol id="ic-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="12" y1="8" x2="12" y2="12"/>
+    <line x1="12" y1="16" x2="12.01" y2="16"/>
+  </symbol>
+  <symbol id="ic-pill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/>
+    <line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/>
+  </symbol>
+  <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+  </symbol>
+  <symbol id="ic-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+  </symbol>
+  <symbol id="ic-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+  </symbol>
+  <symbol id="ic-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="6 9 12 15 18 9"/>
+  </symbol>
+  <symbol id="ic-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+    <polyline points="2 17 12 22 22 17"/>
+    <polyline points="2 12 12 17 22 12"/>
+  </symbol>
+  <symbol id="ic-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+    <circle cx="12" cy="7" r="4"/>
+  </symbol>
+  <symbol id="ic-zap-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="12.41 6.75 13 2 10.57 4.92"/>
+    <polyline points="18.57 12.91 21 10 15.66 10"/>
+    <polyline points="8 8 3 14 12 14 11 22 16.94 14.45"/>
+    <line x1="1" y1="1" x2="23" y2="23"/>
+  </symbol>
+  <symbol id="ic-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+    <circle cx="12" cy="10" r="3"/>
+  </symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+  </symbol>
+  <symbol id="ic-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="17 1 21 5 17 9"/>
+    <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+    <polyline points="7 23 3 19 7 15"/>
+    <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+  </symbol>
+  <symbol id="ic-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+  </symbol>
+</svg>
+
+<header>
+  <div class="header-inner">
+    <div class="icon" style="color:#7fbfd4;">
+      <svg width="34" height="34"><use href="#ic-stethoscope"/></svg>
+    </div>
+    <div>
+      <h1>神經阻斷術 自學指南</h1>
+      <p>麻醉護理年會 2026 ｜ 義大醫院 黃芷彤醫師 講義整理</p>
+    </div>
+  </div>
+</header>
+
+<nav id="mainNav">
+  <button class="active" onclick="switchTab('eras')">
+    <span class="nav-icon icon" style="color:var(--accent);"><svg width="15" height="15"><use href="#ic-hospital"/></svg></span>ERAS 應用
+  </button>
+  <button onclick="switchTab('surgical')">
+    <span class="nav-icon icon" style="color:var(--accent);"><svg width="15" height="15"><use href="#ic-bolt"/></svg></span>Surgical Block
+  </button>
+  <button onclick="switchTab('complication')">
+    <span class="nav-icon icon" style="color:var(--accent);"><svg width="15" height="15"><use href="#ic-alert-triangle"/></svg></span>併發症
+  </button>
+  <button onclick="switchTab('cases')">
+    <span class="nav-icon icon" style="color:var(--accent);"><svg width="15" height="15"><use href="#ic-clipboard"/></svg></span>案例分享
+  </button>
+  <button onclick="switchTab('quiz')">
+    <span class="nav-icon icon" style="color:var(--accent);"><svg width="15" height="15"><use href="#ic-brain"/></svg></span>自我測驗
+  </button>
+  <button onclick="switchTab('keywords')">
+    <span class="nav-icon icon" style="color:var(--accent);"><svg width="15" height="15"><use href="#ic-search"/></svg></span>搜尋關鍵字
+  </button>
+</nav>
+
+<main>
+
+<!-- ═══ TAB 1: ERAS ═══ -->
+<section id="tab-eras" class="active">
+  <div class="section-title">
+    <span class="icon" style="color:var(--accent);"><svg width="20" height="20"><use href="#ic-hospital"/></svg></span>
+    ERAS 中的神經阻斷術
+  </div>
+
+  <div class="info-box">
+    <span class="box-icon icon" style="color:var(--accent);"><svg width="16" height="16"><use href="#ic-info"/></svg></span>
+    <span>ERAS 三大趨勢：多模式止痛（MMA）、超音波引導（Echo-guided）精準注射、筋膜平面阻斷（Fascial plane block）快速發展應用範圍廣。</span>
+  </div>
+
+  <!-- Shoulder -->
+  <div class="surgery-block">
+    <div class="surgery-block-header">
+      <span class="icon" style="color:var(--accent);"><svg width="16" height="16"><use href="#ic-layers"/></svg></span>
+      <h3>肩關節手術（Shoulder Surgery）</h3>
+    </div>
+    <div class="recommend">建議：Interscalene block（臂神經叢）</div>
+    <div class="risk">
+      <span class="icon" style="color:var(--danger);margin-top:2px;"><svg width="13" height="13"><use href="#ic-alert-triangle"/></svg></span>
+      <span>風險：Phrenic nerve palsy（單側橫隔膜麻痺）</span>
+    </div>
+    <ul>
+      <li>替代方案（保留橫隔膜）：<strong>Suprascapular n. Block + Infraclavicular Block</strong></li>
+      <li>適用於肺功能受損無法承受橫隔膜麻痺的病人</li>
+    </ul>
+    <div class="tags">
+      <span class="tag">Interscalene block</span>
+      <span class="tag">Suprascapular nerve</span>
+      <span class="tag">Infraclavicular block</span>
+      <span class="tag">Phrenic nerve palsy</span>
+    </div>
+  </div>
+
+  <!-- THR -->
+  <div class="surgery-block">
+    <div class="surgery-block-header">
+      <span class="icon" style="color:var(--accent);"><svg width="16" height="16"><use href="#ic-layers"/></svg></span>
+      <h3>髖關節置換（Total Hip Replacement）</h3>
+    </div>
+    <div class="recommend">ERAS 優先：Local infiltration + Multimodal 止痛（最少 motor block）</div>
+    <ul>
+      <li>最常推薦神經阻斷：<strong>Fascial iliaca block / PENG block</strong></li>
+      <li>骨科施打 local infiltration → 提醒劑量上限；麻醉科 nerve block 需考慮 LAST 風險</li>
+    </ul>
+    <div class="tags">
+      <span class="tag">PENG block</span>
+      <span class="tag">Fascial iliaca block</span>
+      <span class="tag">LAST</span>
+    </div>
+  </div>
+
+  <!-- TKR -->
+  <div class="surgery-block">
+    <div class="surgery-block-header">
+      <span class="icon" style="color:var(--accent);"><svg width="16" height="16"><use href="#ic-layers"/></svg></span>
+      <h3>膝關節置換（Total Knee Replacement）</h3>
+    </div>
+    <div class="recommend">ERAS：Local infiltration + Multimodal，最少 motor block，及早活動</div>
+    <ul>
+      <li>最常推薦：<strong>Adductor canal block（前側）+ iPACK Block（後側）</strong></li>
+      <li>保留大腿肌肉力量，不影響術後早期行走</li>
+    </ul>
+    <div class="tags">
+      <span class="tag">Adductor canal block</span>
+      <span class="tag">iPACK block</span>
+      <span class="tag">Motor-sparing</span>
+    </div>
+  </div>
+
+  <!-- Breast -->
+  <div class="surgery-block">
+    <div class="surgery-block-header">
+      <span class="icon" style="color:var(--accent);"><svg width="16" height="16"><use href="#ic-layers"/></svg></span>
+      <h3>乳房手術（Breast Surgery）</h3>
+    </div>
+    <div class="recommend">MRM 止痛 Gold Standard：Paravertebral block（PVB）</div>
+    <div class="risk">
+      <span class="icon" style="color:var(--danger);margin-top:2px;"><svg width="13" height="13"><use href="#ic-alert-triangle"/></svg></span>
+      <span>PVB 風險：氣胸（Pneumothorax）</span>
+    </div>
+    <ul>
+      <li>其他選擇：PECs block、SAP block</li>
+      <li>乳房切除後慢性疼痛發生率高，實證 PVB 可減少慢性疼痛</li>
+    </ul>
+    <div class="tip">
+      <span class="icon" style="color:var(--accent2);margin-top:2px;"><svg width="13" height="13"><use href="#ic-star"/></svg></span>
+      <span>義大醫院：MRM 採 PVB 為主要麻醉方式，搭配 TIVA 不插管麻醉</span>
+    </div>
+    <div class="tags">
+      <span class="tag">Paravertebral block</span>
+      <span class="tag">PECs block</span>
+      <span class="tag">SAP block</span>
+      <span class="tag">TIVA</span>
+    </div>
+  </div>
+
+  <!-- Thoracic -->
+  <div class="surgery-block">
+    <div class="surgery-block-header">
+      <span class="icon" style="color:var(--accent);"><svg width="16" height="16"><use href="#ic-layers"/></svg></span>
+      <h3>胸腔手術（Thoracic Surgery）</h3>
+    </div>
+    <ul>
+      <li>PVB 能提供與 Epidural 同等止痛效果</li>
+      <li>PVB 單側注射，較少低血壓、尿滯留等副作用</li>
+      <li>外科醫師可直接施打 Intercostal nerve block（但作用時間較短）</li>
+    </ul>
+    <div class="tip">
+      <span class="icon" style="color:var(--accent2);margin-top:2px;"><svg width="13" height="13"><use href="#ic-star"/></svg></span>
+      <span>義大醫院：PVB 提供手術當天優良止痛，延長止痛仍以 TEA 為主</span>
+    </div>
+    <div class="tags">
+      <span class="tag">PVB vs TEA</span>
+      <span class="tag">Intercostal nerve block</span>
+    </div>
+  </div>
+
+  <!-- Colorectal -->
+  <div class="surgery-block">
+    <div class="surgery-block-header">
+      <span class="icon" style="color:var(--accent);"><svg width="16" height="16"><use href="#ic-layers"/></svg></span>
+      <h3>腸道手術（Colorectal Surgery）</h3>
+    </div>
+    <ul>
+      <li>腹腔鏡：<strong>TAP block</strong>（可加 ITM）</li>
+      <li>開腹手術：Epidural anesthesia</li>
+      <li>ERAS 亦建議術中 <strong>Lidocaine infusion</strong> 作為 MMA，需注意 LAST 風險</li>
+    </ul>
+    <div class="tip">
+      <span class="icon" style="color:var(--accent2);margin-top:2px;"><svg width="13" height="13"><use href="#ic-star"/></svg></span>
+      <span>義大醫院：腹腔鏡以 ITM 為主；開腹以 Epidural anesthesia</span>
+    </div>
+    <div class="tags">
+      <span class="tag">TAP block</span>
+      <span class="tag">ITM</span>
+      <span class="tag">Lidocaine infusion</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TAB 2: SURGICAL BLOCK ═══ -->
+<section id="tab-surgical">
+  <div class="section-title">
+    <span class="icon" style="color:var(--accent);"><svg width="20" height="20"><use href="#ic-bolt"/></svg></span>
+    Surgical Block：神經阻斷不只是止痛
+  </div>
+
+  <div class="info-box">
+    <span class="box-icon icon" style="color:var(--accent);"><svg width="16" height="16"><use href="#ic-info"/></svg></span>
+    <span>Surgical block 指以神經阻斷作為<strong>主要麻醉方式</strong>，適用於高風險病人，達到「不插管、不進 ICU」的目標。</span>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="icon" style="color:var(--success);"><svg width="17" height="17"><use href="#ic-check-circle"/></svg></span>
+      優點
+      <span class="badge badge-green">Benefits</span>
+    </div>
+    <ul style="padding-left:18px; font-size:0.87rem; line-height:2.1;">
+      <li>血液動力學穩定</li>
+      <li>降低術後譫妄風險</li>
+      <li>優良術後止痛效果</li>
+      <li>減少醫療成本（Post-op ICU 需求下降）</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="icon" style="color:var(--danger);"><svg width="17" height="17"><use href="#ic-x-circle"/></svg></span>
+      限制
+      <span class="badge badge-red">Limitations</span>
+    </div>
+    <ul style="padding-left:18px; font-size:0.87rem; line-height:2.1;">
+      <li>技術門檻 → 麻醉不完全的風險</li>
+      <li>操作時間較長</li>
+      <li>無法降低死亡率</li>
+      <li>相關併發症的評估及處理</li>
+      <li>外科醫師與病人的滿意度</li>
+    </ul>
+    <div class="warn-box" style="margin-top:12px; margin-bottom:0;">
+      <span class="box-icon icon" style="color:#b8860b;"><svg width="15" height="15"><use href="#ic-alert-triangle"/></svg></span>
+      <span><strong>重要：麻醉方式需有備案</strong>（Plan B 不可少）</span>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:24px;">
+    <span class="icon" style="color:var(--accent);"><svg width="20" height="20"><use href="#ic-user"/></svg></span>
+    Surgical Block 適應族群
+  </div>
+
+  <div class="accordion" onclick="toggleAcc(this)">
+    <div class="acc-header">
+      <div class="acc-header-left">
+        <span class="icon" style="color:var(--primary);"><svg width="15" height="15"><use href="#ic-heart"/></svg></span>
+        AV Shunt 手術（洗腎病人）
+      </div>
+      <span class="acc-arrow icon" style="color:var(--muted);"><svg width="16" height="16"><use href="#ic-chevron-down"/></svg></span>
+    </div>
+    <div class="acc-body">
+      ESRD 病人常合併心臟共病（CAD、心衰竭）。Supraclavicular brachial plexus block 可提供穩定的麻醉，降低全身麻醉對心血管的衝擊。若有 tourniquet 需考慮 C5, C6, T1, T2 的覆蓋範圍。
+    </div>
+  </div>
+
+  <div class="accordion" onclick="toggleAcc(this)">
+    <div class="acc-header">
+      <div class="acc-header-left">
+        <span class="icon" style="color:var(--primary);"><svg width="15" height="15"><use href="#ic-activity"/></svg></span>
+        下肢手術（嚴重 PAOD / 抗凝劑使用中）
+      </div>
+      <span class="acc-arrow icon" style="color:var(--muted);"><svg width="16" height="16"><use href="#ic-chevron-down"/></svg></span>
+    </div>
+    <div class="acc-body">
+      Poor DM control、Severe PAOD、CAD 使用 dual antiplatelet 的病人，全身麻醉風險極高。使用 <strong>Femoral nerve + Sciatic nerve block</strong> 作為主要麻醉方式。Local anesthetics 用於 surgical block 至少需 <strong>0.5% ropivacaine</strong> 達到 motor block，最大劑量 3 mg/kg。
+    </div>
+  </div>
+
+  <div class="accordion" onclick="toggleAcc(this)">
+    <div class="acc-header">
+      <div class="acc-header-left">
+        <span class="icon" style="color:var(--primary);"><svg width="15" height="15"><use href="#ic-shield"/></svg></span>
+        乳房手術（MRM 不插管）
+      </div>
+      <span class="acc-arrow icon" style="color:var(--muted);"><svg width="16" height="16"><use href="#ic-chevron-down"/></svg></span>
+    </div>
+    <div class="acc-body">
+      不插管 + PVB 搭配 TIVA（Propofol + BIS 監控，或 Remimazolam infusion）。PVB 採多節段注射（multi-level injection），病人側躺位由單人操作。<br><br>
+      護理師角色：備消毒棉枝、local、針筒接心肌長針——<strong>排氣非常重要！</strong>觀察呼吸並維持呼吸道通暢，調整 IV 藥物。
+      <div class="warn-box" style="margin-top:10px; margin-bottom:0;">
+        <span class="box-icon icon" style="color:#b8860b;"><svg width="14" height="14"><use href="#ic-alert-triangle"/></svg></span>
+        <span>不插管乳房手術術後三個月慢性疼痛發生率約 10%（優於國際數據 30–60%）</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TAB 3: COMPLICATIONS ═══ -->
+<section id="tab-complication">
+  <div class="section-title">
+    <span class="icon" style="color:var(--danger);"><svg width="20" height="20"><use href="#ic-alert-triangle"/></svg></span>
+    神經阻斷術：併發症預防與處理
+  </div>
+
+  <!-- LAST -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon" style="color:var(--danger);"><svg width="17" height="17"><use href="#ic-zap-off"/></svg></span>
+      LAST 局部麻醉藥全身毒性反應
+      <span class="badge badge-red">LAST</span>
+    </div>
+    <p style="font-size:0.82rem; margin-bottom:14px; color:var(--muted); font-family:'DM Mono',monospace;">Local Anesthetic Systemic Toxicity</p>
+
+    <div class="subsection">
+      <span class="icon" style="color:var(--primary);"><svg width="15" height="15"><use href="#ic-pill"/></svg></span>
+      安全劑量參考
+    </div>
+    <table style="margin-bottom:16px;">
+      <thead>
+        <tr><th>藥物</th><th>單獨最大劑量</th><th>加 Epi 最大劑量</th><th>注意事項</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Lidocaine</td>
+          <td><span class="dose-num">4.5 mg/kg</span>（約300mg）</td>
+          <td><span class="dose-num">7 mg/kg</span>（約500mg）</td>
+          <td>最常用，Epi 可延長並減緩吸收</td>
+        </tr>
+        <tr>
+          <td>Bupivacaine</td>
+          <td><span class="dose-num">2.5 mg/kg</span>（約175mg）</td>
+          <td><span class="dose-num">3 mg/kg</span>（約225mg）</td>
+          <td>心血管毒性高，需特別小心</td>
+        </tr>
+        <tr>
+          <td>Ropivacaine</td>
+          <td><span class="dose-num">3 mg/kg</span>（約200mg）</td>
+          <td>—</td>
+          <td>心血管毒性較 Bupivacaine 低</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="subsection">
+      <span class="icon" style="color:var(--primary);"><svg width="15" height="15"><use href="#ic-alert-triangle"/></svg></span>
+      LAST 高危因子
+    </div>
+    <ul style="padding-left:18px; font-size:0.86rem; line-height:2.1; margin-bottom:16px;">
+      <li>超過安全劑量（外科也打 local → 需算總劑量）</li>
+      <li>打到血管（Epi 作為測試用 & 血管收縮減緩吸收）</li>
+      <li>高風險體質：體重過輕、小孩、低白蛋白血症（free form 增加）</li>
+    </ul>
+
+    <div class="subsection">
+      <span class="icon" style="color:var(--primary);"><svg width="15" height="15"><use href="#ic-activity"/></svg></span>
+      臨床表現分期
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;">
+      <div>
+        <div style="font-size:0.78rem; font-weight:600; color:var(--accent); margin-bottom:6px; font-family:'DM Mono',monospace;">CNS 症狀</div>
+        <div class="stage-row"><div class="stage-label stage-early">初期</div><div class="stage-content">口舌麻木、金屬味覺、耳鳴、頭暈、視力模糊、焦慮</div></div>
+        <div class="stage-row"><div class="stage-label stage-prog">進行性</div><div class="stage-content">肌肉抽搐、意識喪失</div></div>
+        <div class="stage-row"><div class="stage-label stage-crit">危急</div><div class="stage-content">全身癲癇大發作、呼吸停止</div></div>
+      </div>
+      <div>
+        <div style="font-size:0.78rem; font-weight:600; color:var(--danger); margin-bottom:6px; font-family:'DM Mono',monospace;">CV 症狀（更致命）</div>
+        <div class="stage-row"><div class="stage-label stage-early">初期</div><div class="stage-content">高血壓、心跳過速</div></div>
+        <div class="stage-row"><div class="stage-label stage-prog">進行性</div><div class="stage-content">心肌收縮力下降、嚴重低血壓、傳導阻滯、心跳過緩</div></div>
+        <div class="stage-row"><div class="stage-label stage-crit">危急</div><div class="stage-content">致命惡性心律不整、心臟驟停</div></div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <span class="icon" style="color:var(--primary);"><svg width="15" height="15"><use href="#ic-shield"/></svg></span>
+      LAST 處理流程
+    </div>
+    <div class="step-item"><div class="step-num">1</div><div class="step-text">停止 Local anesthetics 注射或連續輸注</div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-text">啟動領藥：<span class="highlight">Smof Lipid 1.5 mL/kg IV bolus</span>（預先建立領藥流程）</div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-text">Airway &amp; Ventilation：<strong>100% O₂ / 插管</strong>，避免 Hypercapnia（acidosis 加劇毒性）</div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-text">Seizure control：Midazolam 優先；Propofol 要小心給</div></div>
+    <div class="step-item"><div class="step-num">5</div><div class="step-text">CV resuscitation：<strong>降低 Epinephrine 劑量</strong>（小於 1 mcg/kg）；Epi 會影響 Smof-lipid 效果。若是 Bupivacaine → CPCR 效果不佳</div></div>
+    <div class="step-item"><div class="step-num">6</div><div class="step-text">Smof-lipid 持續輸注：0.25 mL/kg/min，30 分鐘內總劑量上限 10–12 mL/kg</div></div>
+    <div class="warn-box" style="margin-top:12px; margin-bottom:0;">
+      <span class="box-icon icon" style="color:#b8860b;"><svg width="15" height="15"><use href="#ic-alert-triangle"/></svg></span>
+      <span>Smof-lipid 在哪裡？——請確認科內備藥位置！</span>
+    </div>
+  </div>
+
+  <!-- Nerve Injury -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon" style="color:var(--warn);"><svg width="17" height="17"><use href="#ic-activity"/></svg></span>
+      Nerve Injury 神經損傷
+      <span class="badge badge-gold">Nerve Injury</span>
+    </div>
+
+    <div class="subsection">
+      <span class="icon" style="color:var(--primary);"><svg width="15" height="15"><use href="#ic-book"/></svg></span>
+      可能原因
+    </div>
+    <div class="accordion" onclick="toggleAcc(this)">
+      <div class="acc-header">
+        <div class="acc-header-left"><span class="icon" style="color:var(--primary);"><svg width="14" height="14"><use href="#ic-zap-off"/></svg></span>Mechanical Injury（物理傷害）</div>
+        <span class="acc-arrow icon" style="color:var(--muted);"><svg width="16" height="16"><use href="#ic-chevron-down"/></svg></span>
+      </div>
+      <div class="acc-body">針尖直接刺傷 → 造成 Axon 斷裂或神經外膜受損</div>
+    </div>
+    <div class="accordion" onclick="toggleAcc(this)">
+      <div class="acc-header">
+        <div class="acc-header-left"><span class="icon" style="color:var(--primary);"><svg width="14" height="14"><use href="#ic-pill"/></svg></span>Pressure &amp; Chemical Injury（壓力 / 化學傷害）</div>
+        <span class="acc-arrow icon" style="color:var(--muted);"><svg width="16" height="16"><use href="#ic-chevron-down"/></svg></span>
+      </div>
+      <div class="acc-body">
+        <strong>Intrafascicular Injection</strong>：針尖進入神經束內強行注射 → 極高局部壓力<br>
+        藥物毒性：尤其高濃度局部麻醉藥
+      </div>
+    </div>
+    <div class="accordion" onclick="toggleAcc(this)">
+      <div class="acc-header">
+        <div class="acc-header-left"><span class="icon" style="color:var(--primary);"><svg width="14" height="14"><use href="#ic-heart"/></svg></span>Ischemic Injury（缺血傷害）</div>
+        <span class="acc-arrow icon" style="color:var(--muted);"><svg width="16" height="16"><use href="#ic-chevron-down"/></svg></span>
+      </div>
+      <div class="acc-body">血腫壓迫 &amp; 血管收縮劑過量</div>
+    </div>
+
+    <div class="subsection" style="margin-top:14px;">
+      <span class="icon" style="color:var(--primary);"><svg width="15" height="15"><use href="#ic-layers"/></svg></span>
+      Sunderland 分級
+    </div>
+    <div class="grade-row">
+      <div class="grade-badge" style="background:#e3f2ec; color:#2e7d5e;">Grade I<br>Neurapraxia</div>
+      <div style="font-size:0.83rem; line-height:1.6;">髓鞘功能暫時喪失，軸突完整，預後最好，通常可自行恢復</div>
+    </div>
+    <div class="grade-row">
+      <div class="grade-badge" style="background:#fdf4dc; color:#b8860b;">Grade II<br>Axonotmesis</div>
+      <div style="font-size:0.83rem; line-height:1.6;">軸突斷裂但神經鞘完整，可緩慢再生恢復</div>
+    </div>
+    <div class="grade-row">
+      <div class="grade-badge" style="background:#fce8e6; color:#c0392b;">Grade III–V<br>Neurotmesis</div>
+      <div style="font-size:0.83rem; line-height:1.6;">神經束或全神經斷裂，恢復困難，可能需手術</div>
+    </div>
+    <div class="info-box" style="margin-top:12px; margin-bottom:10px;">
+      <span class="box-icon icon" style="color:var(--accent);"><svg width="15" height="15"><use href="#ic-info"/></svg></span>
+      <span><strong>黃金標準評估</strong>：EMG/NCV（肌電圖與神經傳導速度），通常需受損後 2–3 週才最準確。懷疑時會診神經內科。</span>
+    </div>
+
+    <div class="subsection">
+      <span class="icon" style="color:var(--primary);"><svg width="15" height="15"><use href="#ic-shield"/></svg></span>
+      預防措施
+    </div>
+    <ul style="padding-left:18px; font-size:0.86rem; line-height:2.1;">
+      <li><strong>Ultrasound-guided</strong>：Gold standard，看清楚針尖位置</li>
+      <li><strong>Nerve Stimulator</strong>：0.2–0.5 mA；若極低電流即引起肌肉抽動 → 針尖太近神經</li>
+      <li><strong>Pressure Monitoring</strong>：避免血腫壓迫與血管收縮劑過量</li>
+    </ul>
+  </div>
+
+  <!-- Wrong site -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon" style="color:var(--danger);"><svg width="17" height="17"><use href="#ic-map-pin"/></svg></span>
+      注射部位錯誤
+      <span class="badge badge-red">重大醫療事故</span>
+    </div>
+    <div class="danger-box">
+      <span class="box-icon icon" style="color:#c0392b;"><svg width="15" height="15"><use href="#ic-alert-triangle"/></svg></span>
+      <span>神經阻斷部位注射錯誤符合<strong>重大醫療事故通報定義</strong>（衛部醫字第 1130105984 號函），需依規定通報。</span>
+    </div>
+    <div class="subsection">
+      <span class="icon" style="color:var(--primary);"><svg width="15" height="15"><use href="#ic-repeat"/></svg></span>
+      處理流程
+    </div>
+    <ul style="padding-left:18px; font-size:0.86rem; line-height:2.1;">
+      <li>誠實通報，不檢討人，針對系統問題</li>
+      <li>進入 RCA 調查：缺乏注射部位確認流程</li>
+      <li>執行侵入性治療前，進行「<strong>Time Out</strong>」（比照外科確認手術部位）</li>
+      <li>全科宣導，訂定 SOP，稽查執行比例</li>
+    </ul>
+    <div class="info-box" style="margin-top:12px; margin-bottom:0;">
+      <span class="box-icon icon" style="color:var(--accent);"><svg width="15" height="15"><use href="#ic-info"/></svg></span>
+      <span>Time Out 流程：麻醉醫師拿起探頭時啟動，依術前手術部位標示查檢表確認病人身分（手圈姓名與生日）及施打部位，核對無誤後方可開始執行。</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TAB 4: CASES ═══ -->
+<section id="tab-cases">
+  <div class="section-title">
+    <span class="icon" style="color:var(--accent);"><svg width="20" height="20"><use href="#ic-clipboard"/></svg></span>
+    案例分享
+  </div>
+
+  <div class="case-card">
+    <div class="case-header">
+      <span class="icon" style="color:#a8ccd8;"><svg width="16" height="16"><use href="#ic-heart"/></svg></span>
+      案例一：RV Thrombus + AV Shunt Rupture
+    </div>
+    <div class="case-body">
+      <div class="case-label">背景</div>
+      <div>ESRD 患者，發現右心室血栓（RV thrombus），同時需緊急修補 AV shunt 破裂</div>
+      <div class="case-label">風險考量</div>
+      <div>RV thrombus → 肺栓塞風險、猝死風險；全身麻醉插管對心血管衝擊大</div>
+      <div class="case-label">麻醉計畫</div>
+      <div>
+        <span class="key-point">Supraclavicular brachial plexus block + T2（Infraclavicular / axillary approach 亦可）</span><br>
+        覆蓋範圍：C5, C6, T1, T2（含 tourniquet pain）
+      </div>
+      <div class="case-label">執行紀錄</div>
+      <div>1% Ropivacaine 180 mg + normal saline 12 mL，Epinephrine 200 mcg，Supraclavicular block</div>
+      <div class="case-label">護理重點</div>
+      <div>是否需要額外止痛鎮靜藥物？術中嚴密監測血壓、心律</div>
+    </div>
+  </div>
+
+  <div class="case-card">
+    <div class="case-header">
+      <span class="icon" style="color:#a8ccd8;"><svg width="16" height="16"><use href="#ic-activity"/></svg></span>
+      案例二：Foot Gangrene → Below Knee Amputation
+    </div>
+    <div class="case-body">
+      <div class="case-label">背景</div>
+      <div>AMI 合併 in-stent restenosis（DES under dual antiplatelet，ASA=4），recurrent stroke，CKD stage 5</div>
+      <div class="case-label">風險考量</div>
+      <div>全身麻醉或椎管內麻醉風險極高（抗凝劑、腎功能衰竭）→ 備 ICU</div>
+      <div class="case-label">麻醉計畫</div>
+      <div>
+        <span class="key-point">Femoral nerve + Popliteal approach Sciatic nerve block</span><br>
+        1% Ropivacaine 175 mg + normal saline 17.5 mL，Epinephrine 100 mcg
+      </div>
+      <div class="case-label">關鍵學習</div>
+      <div>
+        Surgical block 需至少 <strong>0.5% ropivacaine</strong> 達到 motor block<br>
+        最大劑量：3 mg/kg Ropivacaine<br>
+        需同時計算外科打的 local infiltration 劑量
+      </div>
+    </div>
+  </div>
+
+  <div class="case-card">
+    <div class="case-header">
+      <span class="icon" style="color:#a8ccd8;"><svg width="16" height="16"><use href="#ic-shield"/></svg></span>
+      案例三：MRM 不插管 + PVB（義大醫院實務）
+    </div>
+    <div class="case-body">
+      <div class="case-label">麻醉組合</div>
+      <div><span class="key-point">Paravertebral block（multi-level injection）+ TIVA（Propofol + BIS / Remimazolam infusion）</span></div>
+      <div class="case-label">體位</div>
+      <div>側躺位，單人操作</div>
+      <div class="case-label">護理師協助</div>
+      <div>備消毒棉枝、local、針筒接心肌長針（<strong>排氣非常重要！</strong>）；觀察呼吸情況、維持呼吸道通暢、調整 IV 藥物</div>
+      <div class="case-label">成效</div>
+      <div>術後三個月慢性疼痛發生率約 10%（低於國際 30–60%），減少喉嚨痛及 PONV</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TAB 5: QUIZ ═══ -->
+<section id="tab-quiz">
+  <div class="section-title">
+    <span class="icon" style="color:var(--accent);"><svg width="20" height="20"><use href="#ic-brain"/></svg></span>
+    自我測驗
+  </div>
+  <div id="quizContainer"></div>
+  <div class="score-box" id="scoreBox">
+    <div style="color:var(--accent); margin-bottom:8px;"><svg width="48" height="48"><use href="#ic-check-circle"/></svg></div>
+    <div class="score-num" id="scoreNum"></div>
+    <div class="score-msg" id="scoreMsg"></div>
+    <br>
+    <button class="btn btn-primary" onclick="resetQuiz()">
+      <span class="icon"><svg width="14" height="14"><use href="#ic-repeat"/></svg></span>
+      再做一次
+    </button>
+  </div>
+</section>
+
+<!-- ═══ TAB 6: KEYWORDS ═══ -->
+<section id="tab-keywords">
+  <div class="section-title">
+    <span class="icon" style="color:var(--accent);"><svg width="20" height="20"><use href="#ic-search"/></svg></span>
+    OpenEvidence 搜尋關鍵字
+  </div>
+  <div class="info-box">
+    <span class="box-icon icon" style="color:var(--accent);"><svg width="16" height="16"><use href="#ic-info"/></svg></span>
+    <span>以下關鍵字直接貼入 OpenEvidence 或 PubMed，可找到最新臨床實證。點擊「複製」即可取得英文搜尋詞。</span>
+  </div>
+
+  <div class="subsection" style="margin-bottom:10px;">
+    <span class="icon" style="color:var(--primary);"><svg width="15" height="15"><use href="#ic-hospital"/></svg></span>
+    ERAS 與特定手術
+  </div>
+  <div class="kw-grid">
+    <div class="kw-card">
+      <button class="copy-btn" onclick="copyText('ERAS shoulder arthroplasty interscalene block')">複製</button>
+      <div class="kw-term">ERAS shoulder arthroplasty interscalene block</div>
+      <div class="kw-zh">肩關節 ERAS 神經阻斷</div>
+      <div class="kw-desc">肩關節手術 ERAS 中 interscalene block 的實證等級</div>
+    </div>
+    <div class="kw-card">
+      <button class="copy-btn" onclick="copyText('phrenic nerve sparing shoulder block suprascapular')">複製</button>
+      <div class="kw-term">phrenic nerve sparing shoulder suprascapular</div>
+      <div class="kw-zh">保留橫隔膜技術</div>
+      <div class="kw-desc">Suprascapular + Infraclavicular block 作為替代方案</div>
+    </div>
+    <div class="kw-card">
+      <button class="copy-btn" onclick="copyText('PENG block total hip arthroplasty ERAS')">複製</button>
+      <div class="kw-term">PENG block total hip arthroplasty ERAS</div>
+      <div class="kw-zh">PENG block 髖關節置換</div>
+      <div class="kw-desc">Pericapsular nerve group block 在 THR 中的應用</div>
+    </div>
+    <div class="kw-card">
+      <button class="copy-btn" onclick="copyText('adductor canal block iPACK knee arthroplasty motor sparing')">複製</button>
+      <div class="kw-term">adductor canal iPACK knee motor sparing</div>
+      <div class="kw-zh">膝關節無力的最小化</div>
+      <div class="kw-desc">ACB + iPACK 保留運動功能、促進早期活動</div>
+    </div>
+    <div class="kw-card">
+      <button class="copy-btn" onclick="copyText('paravertebral block mastectomy chronic pain prevention')">複製</button>
+      <div class="kw-term">paravertebral block mastectomy chronic pain</div>
+      <div class="kw-zh">PVB 預防乳房切除慢性痛</div>
+      <div class="kw-desc">PVB 作為乳房手術金標準及慢性疼痛預防</div>
+    </div>
+    <div class="kw-card">
+      <button class="copy-btn" onclick="copyText('TAP block colorectal laparoscopic ERAS opioid sparing')">複製</button>
+      <div class="kw-term">TAP block colorectal laparoscopic ERAS</div>
+      <div class="kw-zh">TAP block 大腸手術</div>
+      <div class="kw-desc">腹腔鏡大腸手術 TAP block 與 ITM 的比較</div>
+    </div>
+  </div>
+
+  <div class="subsection" style="margin: 20px 0 10px;">
+    <span class="icon" style="color:var(--primary);"><svg width="15" height="15"><use href="#ic-bolt"/></svg></span>
+    Surgical Block / 高風險病人
+  </div>
+  <div class="kw-grid">
+    <div class="kw-card">
+      <button class="copy-btn" onclick="copyText('regional anesthesia surgical block high risk cardiac patient')">複製</button>
+      <div class="kw-term">regional anesthesia surgical block high risk cardiac</div>
+      <div class="kw-zh">高風險心臟病人神經阻斷</div>
+      <div class="kw-desc">神經阻斷作為主要麻醉降低心臟風險的實證</div>
+    </div>
+    <div class="kw-card">
+      <button class="copy-btn" onclick="copyText('non-intubated breast surgery paravertebral block TIVA outcome')">複製</button>
+      <div class="kw-term">non-intubated breast surgery paravertebral TIVA</div>
+      <div class="kw-zh">不插管乳房手術</div>
+      <div class="kw-desc">不插管搭配 PVB 的術後結果與安全性</div>
+    </div>
+    <div class="kw-card">
+      <button class="copy-btn" onclick="copyText('brachial plexus block AV fistula hemodialysis ESRD')">複製</button>
+      <div class="kw-term">brachial plexus block AV fistula ESRD</div>
+      <div class="kw-zh">洗腎 AV shunt 神經阻斷</div>
+      <div class="kw-desc">ESRD 病人 AV fistula 手術的神經阻斷應用</div>
+    </div>
+  </div>
+
+  <div class="subsection" style="margin: 20px 0 10px;">
+    <span class="icon" style="color:var(--primary);"><svg width="15" height="15"><use href="#ic-zap-off"/></svg></span>
+    LAST / 局部麻醉藥毒性
+  </div>
+  <div class="kw-grid">
+    <div class="kw-card">
+      <button class="copy-btn" onclick="copyText('local anesthetic systemic toxicity LAST treatment lipid emulsion')">複製</button>
+      <div class="kw-term">LAST treatment lipid emulsion 2023</div>
+      <div class="kw-zh">LAST 治療指引</div>
+      <div class="kw-desc">最新 LAST 診斷與 intralipid 處理 guideline</div>
+    </div>
+    <div class="kw-card">
+      <button class="copy-btn" onclick="copyText('ropivacaine bupivacaine maximum dose local anesthetic toxicity')">複製</button>
+      <div class="kw-term">ropivacaine bupivacaine maximum dose toxicity</div>
+      <div class="kw-zh">局麻藥安全劑量</div>
+      <div class="kw-desc">各局麻藥安全劑量上限與加 epinephrine 的影響</div>
+    </div>
+    <div class="kw-card">
+      <button class="copy-btn" onclick="copyText('peripheral nerve injury after nerve block mechanism prevention')">複製</button>
+      <div class="kw-term">peripheral nerve injury nerve block prevention</div>
+      <div class="kw-zh">神經損傷機制與預防</div>
+      <div class="kw-desc">Ultrasound-guided 與 nerve stimulator 預防神經損傷</div>
+    </div>
+    <div class="kw-card">
+      <button class="copy-btn" onclick="copyText('intraneural injection intrafascicular pressure nerve damage')">複製</button>
+      <div class="kw-term">intraneural injection intrafascicular pressure</div>
+      <div class="kw-zh">神經束內注射</div>
+      <div class="kw-desc">Intrafascicular injection 的壓力傷害機制</div>
+    </div>
+  </div>
+
+  <div class="subsection" style="margin: 20px 0 10px;">
+    <span class="icon" style="color:var(--primary);"><svg width="15" height="15"><use href="#ic-layers"/></svg></span>
+    Fascial Plane Blocks（新興技術）
+  </div>
+  <div class="kw-grid">
+    <div class="kw-card">
+      <button class="copy-btn" onclick="copyText('fascial plane block serratus anterior plane SAP PECS review')">複製</button>
+      <div class="kw-term">fascial plane block SAP PECS review</div>
+      <div class="kw-zh">筋膜平面阻斷總覽</div>
+      <div class="kw-desc">SAP block、PECs block 的解剖與臨床應用系統回顧</div>
+    </div>
+    <div class="kw-card">
+      <button class="copy-btn" onclick="copyText('erector spinae plane block ESP indications evidence')">複製</button>
+      <div class="kw-term">erector spinae plane block ESP evidence</div>
+      <div class="kw-zh">豎脊肌平面阻斷</div>
+      <div class="kw-desc">ESP block 的適應症與實證回顧</div>
+    </div>
+  </div>
+
+  <div class="info-box" style="margin-top:22px;">
+    <span class="box-icon icon" style="color:var(--accent);"><svg width="15" height="15"><use href="#ic-search"/></svg></span>
+    <span><strong>建議搜尋策略：</strong>在 OpenEvidence 輸入英文關鍵字，加上 "systematic review" 或 "meta-analysis" 或年份（如 "2022–2024"）可取得最高品質實證。</span>
+  </div>
+</section>
+
+</main>
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  const idx = ['eras','surgical','complication','cases','quiz','keywords'].indexOf(id);
+  document.querySelectorAll('nav button')[idx].classList.add('active');
+  if (id === 'quiz') initQuiz();
+}
+
+function toggleAcc(el) { el.classList.toggle('open'); }
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    const orig = btn.textContent;
+    btn.textContent = '✓';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+
+const quizData = [
+  {
+    q: "肩關節手術 ERAS 建議的神經阻斷術為何？其最主要的風險是什麼？",
+    opts: ["Infraclavicular block；氣胸", "Interscalene block；單側橫隔膜麻痺（Phrenic nerve palsy）", "Supraclavicular block；霍納氏症候群", "Axillary block；橈神經損傷"],
+    ans: 1,
+    explain: "ERAS 建議肩關節手術使用 Interscalene block，其主要風險為單側 Phrenic nerve palsy（橫隔膜麻痺）。對於肺功能受損病人，可改用 Suprascapular n. block + Infraclavicular block 作為 phrenic-sparing 替代方案。"
+  },
+  {
+    q: "膝關節置換術（TKR）的 ERAS 中，最常推薦的神經阻斷組合為何？其目的為何？",
+    opts: ["Femoral nerve block + iPACK block；追求完全無痛", "Adductor canal block（前側）+ iPACK Block（後側）；最少 motor block，促進早期活動", "Popliteal nerve block + TAP block；術後止痛延長", "Interscalene block + PENG block；多模式阻斷"],
+    ans: 1,
+    explain: "TKR 的 ERAS 推薦 Adductor canal block（前側膝蓋止痛）加上 iPACK Block（後側膝蓋止痛），主要是為了最少 motor block（保留大腿肌肉力量），使病人能及早下床活動。"
+  },
+  {
+    q: "下列哪一種局部麻醉藥的心血管毒性最高，使用時需特別小心？",
+    opts: ["Lidocaine", "Ropivacaine", "Bupivacaine", "Mepivacaine"],
+    ans: 2,
+    explain: "Bupivacaine 的心血管毒性最高，若不慎注入血管可能導致嚴重心律不整甚至心臟驟停，且 CPCR 效果也較差。Ropivacaine 的心血管毒性相對較低。"
+  },
+  {
+    q: "LAST 發生時，最優先的處置為何？",
+    opts: ["立即給予高劑量 Epinephrine（1 mg）", "停止 local anesthetics 注射並給予 Smof Lipid（1.5 mL/kg IV bolus）", "立即插管並給予 Propofol 抑制癲癇", "降低血壓並觀察"],
+    ans: 1,
+    explain: "LAST 處置：(1) 停止注射、(2) 啟動 Smof Lipid 1.5 mL/kg bolus、(3) 100% O₂ 避免 Hypercapnia、(4) Midazolam 控制癲癇。Epinephrine 需降低劑量（< 1 mcg/kg），因高劑量 Epi 會影響 Smof-lipid 效果。"
+  },
+  {
+    q: "Paravertebral block（PVB）的解剖位置描述何者正確？",
+    opts: ["在 transverse process 後面，pleura 前面，epidural space 外面", "在 transverse process 前面，pleura 後面，epidural space 外面", "在 epidural space 內，緊鄰脊髓", "在肋骨下緣，緊鄰肋間神經"],
+    ans: 1,
+    explain: "PVB 的注射空間位於 transverse process 前面、pleura 後面、epidural space 外面（paravertebral space）。此空間包含交感神經節，因此 PVB 有 sympathetic block 效果（有血壓下降風險）。主要風險：氣胸、低血壓、意外硬膜外注射。"
+  },
+  {
+    q: "義大醫院 MRM 不插管麻醉的組合為何？護理師在 PVB 操作時最需注意什麼？",
+    opts: ["Spinal anesthesia + 喉頭面罩；血壓管理", "PVB（multi-level）+ TIVA（Propofol/BIS 或 Remimazolam）；針筒排氣非常重要", "General anesthesia + PECs block；術後止痛", "TAP block + Epidural；觀察呼吸"],
+    ans: 1,
+    explain: "義大醫院 MRM 採 Paravertebral block multi-level injection + TIVA（Propofol + BIS 或 Remimazolam infusion）不插管麻醉。護理師備物重點：消毒棉枝、local、針筒接心肌長針——排氣非常重要！同時需觀察呼吸情況，維持呼吸道通暢。"
+  },
+  {
+    q: "LAST 的高風險因素包含哪些？（選最完整的）",
+    opts: ["年齡大於 65 歲", "超過安全劑量、注射到血管、體重過輕或低白蛋白血症（free form 增加）", "使用 Ropivacaine 而非 Bupivacaine", "手術時間超過 3 小時"],
+    ans: 1,
+    explain: "LAST 高危因子：(1) 超過安全劑量（含外科 local 總量未計算）、(2) 不慎打到血管、(3) 高危族群：體重過輕、小孩、低白蛋白血症（游離型藥物增加）。Epinephrine 可作為血管誤注射的測試指標，同時血管收縮可減緩吸收。"
+  },
+  {
+    q: "神經阻斷術注射部位錯誤後，RCA 調查最常發現的根本原因為何？目前義大醫院如何改善？",
+    opts: ["麻醉醫師訓練不足；增加教育訓練時數", "缺乏針對注射部位的確認流程；新增執行神經阻斷術前的 Time Out 流程", "藥物標籤不清楚；改善藥物標示", "超音波設備老舊；更新設備"],
+    ans: 1,
+    explain: "RCA 最常找到的根本原因是缺乏注射部位的系統性確認流程。義大醫院的改善措施：新增 Time Out 流程（麻醉醫師拿起探頭時啟動），比照外科手術部位辨識表確認病人身分與施打部位，並建立 SOP 全科執行。"
+  }
+];
+
+let currentQ = 0, score = 0, quizInited = false;
+
+function initQuiz() {
+  if (quizInited) return;
+  quizInited = true;
+  currentQ = 0; score = 0;
+  document.getElementById('scoreBox').classList.remove('show');
+  document.getElementById('quizContainer').style.display = 'block';
+  renderQuiz();
+}
+
+function resetQuiz() {
+  quizInited = false;
+  document.getElementById('scoreBox').classList.remove('show');
+  document.getElementById('quizContainer').style.display = 'block';
+  initQuiz();
+}
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  if (currentQ >= quizData.length) {
+    container.style.display = 'none';
+    const sb = document.getElementById('scoreBox');
+    sb.classList.add('show');
+    document.getElementById('scoreNum').textContent = score + ' / ' + quizData.length;
+    const pct = Math.round(score / quizData.length * 100);
+    document.getElementById('scoreMsg').textContent = pct >= 85 ? '表現優異，對神經阻斷術已有紮實掌握。' : pct >= 60 ? '不錯，建議複習答錯的部分後再試一次。' : '繼續加油，重新瀏覽各章節後再挑戰。';
+    return;
+  }
+  const q = quizData[currentQ];
+  container.innerHTML = `
+    <div class="quiz-card">
+      <div class="quiz-q">Q${currentQ+1}. ${q.q}</div>
+      <div class="quiz-opts" id="opts">
+        ${q.opts.map((o,i) => `<button class="quiz-opt" onclick="answerQ(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}
+      </div>
+      <div class="quiz-explain" id="explain">${q.explain}</div>
+      <div class="quiz-nav">
+        <span class="quiz-progress">${currentQ + 1} / ${quizData.length}</span>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQ()" disabled>
+          下一題
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function answerQ(i) {
+  const q = quizData[currentQ];
+  document.querySelectorAll('.quiz-opt').forEach(o => o.disabled = true);
+  document.querySelectorAll('.quiz-opt')[i].classList.add(i === q.ans ? 'correct' : 'wrong');
+  if (i !== q.ans) document.querySelectorAll('.quiz-opt')[q.ans].classList.add('correct');
+  if (i === q.ans) score++;
+  document.getElementById('explain').classList.add('show');
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function nextQ() { currentQ++; renderQuiz(); }
+</script>
+</body>
+</html>
